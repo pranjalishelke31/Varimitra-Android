@@ -36,6 +36,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.varimitra.ui.components.EmergencySosIcon
 import com.example.varimitra.ui.components.FoodCutleryIcon
 import com.example.varimitra.ui.components.HomeNavIcon
@@ -98,43 +100,66 @@ enum class OnboardingState {
     MAIN_APP
 }
 
-enum class VoiceState {
-    IDLE,
-    LISTENING,
-    PROCESSING,
-    RESULT
-}
-
 @Composable
 fun VariMitraApp() {
     val context = LocalContext.current
+    val voiceViewModel: VoiceViewModel = viewModel()
 
-    var savedLang by remember { mutableStateOf(LanguageManager.getSavedLanguage(context)) }
+    val savedLang = remember { LanguageManager.getSavedLanguage(context) }
     var currentLanguage by remember { mutableStateOf(savedLang ?: "en") }
+    val isOnboardingCompleted = remember { LanguageManager.isOnboardingCompleted(context) }
 
     var onboardingState by remember {
         mutableStateOf(
-            if (savedLang == null) OnboardingState.LANGUAGE_SELECTION else OnboardingState.MAIN_APP
+            if (!isOnboardingCompleted) OnboardingState.LANGUAGE_SELECTION else OnboardingState.MAIN_APP
         )
     }
 
     var selectedAuthRole by remember { mutableStateOf<UserRole?>(null) }
-    var currentRole by remember { mutableStateOf(UserRole.GUEST) }
-    var isLoggedIn by remember { mutableStateOf(false) }
+    var currentRole by remember {
+        mutableStateOf(
+            when (LanguageManager.getSavedRole(context)) {
+                "VOLUNTEER" -> UserRole.VOLUNTEER
+                "FAMILY_USER" -> UserRole.FAMILY_USER
+                else -> UserRole.GUEST
+            }
+        )
+    }
+    var isLoggedIn by remember { mutableStateOf(LanguageManager.isLoggedIn(context)) }
 
     var selectedFacility by remember { mutableStateOf<FacilityType?>(null) }
     var currentTab by remember { mutableStateOf(NavTab.HOME) }
-
     var showVoiceOverlay by remember { mutableStateOf(false) }
-    var voiceState by remember { mutableStateOf(VoiceState.IDLE) }
-    var recognizedSentence by remember { mutableStateOf<String?>(null) }
+
+    val voiceState by voiceViewModel.voiceState
+    val recognizedSentence by voiceViewModel.recognizedText
+
+    // Collect Qwen LLM actions dispatched from VoiceViewModel
+    LaunchedEffect(Unit) {
+        voiceViewModel.actionFlow.collect { action ->
+            showVoiceOverlay = false
+            when (action) {
+                is AppAction.WaterNearby -> selectedFacility = FacilityType.WATER
+                is AppAction.FoodNearby -> selectedFacility = FacilityType.FOOD
+                is AppAction.MedicineNearby -> selectedFacility = FacilityType.MEDICINE
+                is AppAction.WomenSafetyNearby -> selectedFacility = FacilityType.WOMEN_SAFETY
+                is AppAction.StayNearby -> selectedFacility = FacilityType.STAY_NEARBY
+                is AppAction.EmergencyHelp -> selectedFacility = FacilityType.EMERGENCY_SOS
+                is AppAction.Routes -> currentTab = NavTab.ROUTES
+                is AppAction.Info, is AppAction.Help -> currentTab = NavTab.INFO
+                is AppAction.Unknown -> {
+                    Toast.makeText(context, "Voice query: ${action.rawText}", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
 
     // Handle system back button
     BackHandler(enabled = selectedFacility != null || currentTab != NavTab.HOME || showVoiceOverlay || onboardingState != OnboardingState.MAIN_APP) {
         when {
             showVoiceOverlay -> {
                 showVoiceOverlay = false
-                voiceState = VoiceState.IDLE
+                voiceViewModel.stopListening()
             }
             selectedFacility != null -> selectedFacility = null
             currentTab != NavTab.HOME -> currentTab = NavTab.HOME
@@ -165,6 +190,7 @@ fun VariMitraApp() {
                     currentRole = UserRole.GUEST
                     isLoggedIn = false
                     LanguageManager.saveRole(context, "GUEST")
+                    LanguageManager.setOnboardingCompleted(context, true)
                     onboardingState = OnboardingState.MAIN_APP
                 }
             )
@@ -179,6 +205,7 @@ fun VariMitraApp() {
                     isLoggedIn = true
                     LanguageManager.saveRole(context, currentRole.name)
                     LanguageManager.setLoggedIn(context, true)
+                    LanguageManager.setOnboardingCompleted(context, true)
                     onboardingState = OnboardingState.MAIN_APP
                 }
             )
@@ -233,6 +260,8 @@ fun VariMitraApp() {
                                         currentRole = UserRole.GUEST
                                         LanguageManager.setLoggedIn(context, false)
                                         LanguageManager.saveRole(context, "GUEST")
+                                        LanguageManager.setOnboardingCompleted(context, false)
+                                        onboardingState = OnboardingState.LANGUAGE_SELECTION
                                     }
                                 )
                             }
@@ -243,7 +272,6 @@ fun VariMitraApp() {
                                     recognizedSentence = recognizedSentence,
                                     onMicClick = {
                                         showVoiceOverlay = true
-                                        voiceState = VoiceState.LISTENING
                                     },
                                     onFacilityClick = { facility -> selectedFacility = facility }
                                 )
@@ -264,20 +292,14 @@ fun VariMitraApp() {
                 // Voice Listening Overlay Modal
                 if (showVoiceOverlay) {
                     VoiceListeningOverlay(
+                        language = currentLanguage,
+                        voiceViewModel = voiceViewModel,
                         onDismiss = {
                             showVoiceOverlay = false
-                            voiceState = VoiceState.IDLE
+                            voiceViewModel.stopListening()
                         },
-                        onQueryRecognized = { query ->
+                        onActionDispatched = { action ->
                             showVoiceOverlay = false
-                            voiceState = VoiceState.RESULT
-                            recognizedSentence = query
-                            when (query.lowercase()) {
-                                "water", "i need water.", "मला पाणी हवे आहे" -> selectedFacility = FacilityType.WATER
-                                "sos", "emergency sos!" -> selectedFacility = FacilityType.EMERGENCY_SOS
-                                "food", "find food" -> selectedFacility = FacilityType.FOOD
-                                else -> Toast.makeText(context, "Voice query: $query", Toast.LENGTH_SHORT).show()
-                            }
                         }
                     )
                 }
@@ -330,7 +352,7 @@ fun SeniorAidHomeScreen(
         Text(
             text = when (voiceState) {
                 VoiceState.LISTENING -> stringResource(R.string.listening)
-                VoiceState.PROCESSING -> "Processing..."
+                VoiceState.PROCESSING -> "Processing Qwen LLM..."
                 VoiceState.RESULT -> recognizedSentence ?: stringResource(R.string.tap_and_speak)
                 else -> stringResource(R.string.tap_and_speak)
             },

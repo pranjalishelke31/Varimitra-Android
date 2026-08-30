@@ -10,6 +10,7 @@ object LanguageManager {
     private const val KEY_LANGUAGE = "selected_language"
     private const val KEY_ROLE = "selected_role"
     private const val KEY_IS_LOGGED_IN = "is_logged_in"
+    private const val KEY_ONBOARDING_COMPLETED = "onboarding_completed"
 
     fun getSavedLanguage(context: Context): String? {
         val prefs: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -42,8 +43,18 @@ object LanguageManager {
         prefs.edit().putBoolean(KEY_IS_LOGGED_IN, loggedIn).apply()
     }
 
+    fun isOnboardingCompleted(context: Context): Boolean {
+        val prefs: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean(KEY_ONBOARDING_COMPLETED, false)
+    }
+
+    fun setOnboardingCompleted(context: Context, completed: Boolean) {
+        val prefs: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETED, completed).apply()
+    }
+
     fun setLocale(context: Context, langCode: String): Context {
-        val locale = Locale(langCode)
+        val locale = Locale.forLanguageTag(langCode)
         Locale.setDefault(locale)
         val config = Configuration(context.resources.configuration)
         config.setLocale(locale)
