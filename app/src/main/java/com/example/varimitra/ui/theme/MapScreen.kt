@@ -1,8 +1,10 @@
-package com.example.varimitra
+package com.example.varimitra.ui.theme
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,11 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,20 +26,34 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.varimitra.FacilityType
+import com.example.varimitra.data.Facility
+import com.example.varimitra.data.FacilityRepository
 import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.tileprovider.tilesource.XYTileSource
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
-
+import org.osmdroid.views.overlay.Polyline
 
 // ============================================================
-// MAP FACILITY DATA
+// CARTO DB VOYAGER TILE SOURCE (Compliant, high performance, no 403)
 // ============================================================
+val CARTO_VOYAGER_TILES = XYTileSource(
+    "CartoDBVoyager",
+    0, 19, 256, ".png",
+    arrayOf(
+        "https://a.basemaps.cartocdn.com/rastertiles/voyager/",
+        "https://b.basemaps.cartocdn.com/rastertiles/voyager/",
+        "https://c.basemaps.cartocdn.com/rastertiles/voyager/"
+    )
+)
 
+// Legacy MapFacility data class for compatibility
 data class MapFacility(
     val name: String,
     val type: FacilityType,
@@ -46,570 +62,223 @@ data class MapFacility(
     val distance: String
 )
 
+// ============================================================
+// ROUTE MAP VIEW (Reusable composable for maps & routes)
+// ============================================================
+
+@Composable
+fun RouteMapView(
+    modifier: Modifier = Modifier,
+    facilities: List<Facility>,
+    selectedFacility: Facility? = null,
+    onFacilitySelected: ((Facility) -> Unit)? = null,
+    showRouteLine: Boolean = false,
+    routeWaypoints: List<GeoPoint>? = null
+) {
+    val context = LocalContext.current
+
+    remember(context) {
+        Configuration.getInstance().load(
+            context,
+            context.getSharedPreferences("osmdroid", Context.MODE_PRIVATE)
+        )
+        // Configure compliant User-Agent format
+        Configuration.getInstance().userAgentValue =
+            "com.example.varimitra/1.0 (Android; Mobile; VariMitra Senior Aid App)"
+        Configuration.getInstance().userAgentHttpHeader = "User-Agent"
+        true
+    }
+
+    Box(modifier = modifier) {
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { ctx ->
+                MapView(ctx).apply {
+                    // Use CartoDB Voyager tiles (Compliant, no 403 errors, high contrast)
+                    setTileSource(CARTO_VOYAGER_TILES)
+                    setMultiTouchControls(true)
+                    isTilesScaledToDpi = true
+                    controller.setZoom(15.5)
+                    controller.setCenter(GeoPoint(17.6770, 75.9080))
+                }
+            },
+            update = { mapView ->
+                mapView.overlays.clear()
+
+                // User Location Marker
+                val userLocation = GeoPoint(17.6770, 75.9080)
+                val userMarker = Marker(mapView).apply {
+                    position = userLocation
+                    title = "📍 Your Location (आपले स्थान)"
+                    snippet = "Pandharpur Wari Route"
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                }
+                mapView.overlays.add(userMarker)
+
+                // Facility Markers
+                for (facility in facilities) {
+                    val point = GeoPoint(facility.latitude, facility.longitude)
+                    val isSelected = selectedFacility?.id == facility.id
+
+                    val marker = Marker(mapView).apply {
+                        position = point
+                        title = "${facilityIcon(facility.category)} ${facility.name}"
+                        snippet = "${facility.distance} • ${facility.availability}"
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+
+                        setOnMarkerClickListener { m, _ ->
+                            m.showInfoWindow()
+                            onFacilitySelected?.invoke(facility)
+                            true
+                        }
+                    }
+                    mapView.overlays.add(marker)
+
+                    if (isSelected) {
+                        marker.showInfoWindow()
+                    }
+                }
+
+                // Polyline Route Path Line
+                if (showRouteLine || selectedFacility != null) {
+                    val polyline = Polyline().apply {
+                        outlinePaint.color = android.graphics.Color.parseColor("#0056C6")
+                        outlinePaint.strokeWidth = 12f
+
+                        if (!routeWaypoints.isNullOrEmpty()) {
+                            for (p in routeWaypoints) {
+                                addPoint(p)
+                            }
+                        } else if (selectedFacility != null) {
+                            addPoint(userLocation)
+                            addPoint(GeoPoint(selectedFacility.latitude, selectedFacility.longitude))
+                        }
+                    }
+                    mapView.overlays.add(polyline)
+                }
+
+                // Center Map
+                if (selectedFacility != null) {
+                    mapView.controller.animateTo(GeoPoint(selectedFacility.latitude, selectedFacility.longitude))
+                }
+
+                mapView.invalidate()
+            }
+        )
+    }
+}
 
 // ============================================================
-// MAP SCREEN
+// FULL ROUTE MAP SCREEN
 // ============================================================
 
 @Composable
 fun MapScreen(
     onBack: () -> Unit
 ) {
-
-    val context = LocalContext.current
-
-    // --------------------------------------------------------
-    // DEMO FACILITIES
-    // --------------------------------------------------------
-
-    val mapFacilities = remember {
-
-        listOf(
-
-            // WATER
-            MapFacility(
-                name = "Water Point 1",
-                type = FacilityType.WATER,
-                latitude = 17.6750,
-                longitude = 75.9060,
-                distance = "0.3 km"
-            ),
-
-            MapFacility(
-                name = "Water Point 2",
-                type = FacilityType.WATER,
-                latitude = 17.6780,
-                longitude = 75.9100,
-                distance = "0.7 km"
-            ),
-
-            MapFacility(
-                name = "Water Point 3",
-                type = FacilityType.WATER,
-                latitude = 17.6745,
-                longitude = 75.9125,
-                distance = "1.1 km"
-            ),
-
-            // MEDICAL
-            MapFacility(
-                name = "Medical Camp",
-                type = FacilityType.MEDICAL,
-                latitude = 17.6810,
-                longitude = 75.9040,
-                distance = "0.5 km"
-            ),
-
-            MapFacility(
-                name = "First Aid Centre",
-                type = FacilityType.MEDICAL,
-                latitude = 17.6795,
-                longitude = 75.9075,
-                distance = "0.9 km"
-            ),
-
-            // FOOD
-            MapFacility(
-                name = "Community Food Point",
-                type = FacilityType.FOOD,
-                latitude = 17.6730,
-                longitude = 75.9120,
-                distance = "0.8 km"
-            ),
-
-            MapFacility(
-                name = "Community Kitchen",
-                type = FacilityType.FOOD,
-                latitude = 17.6760,
-                longitude = 75.9140,
-                distance = "1.0 km"
-            ),
-
-            // TOILETS
-            MapFacility(
-                name = "Public Toilet",
-                type = FacilityType.TOILET,
-                latitude = 17.6790,
-                longitude = 75.9150,
-                distance = "0.6 km"
-            ),
-
-            MapFacility(
-                name = "Toilet Point 2",
-                type = FacilityType.TOILET,
-                latitude = 17.6740,
-                longitude = 75.9090,
-                distance = "1.2 km"
-            )
-        )
+    val allFacilities = remember {
+        FacilityRepository.getFacilitiesForCategory(FacilityType.WATER) +
+                FacilityRepository.getFacilitiesForCategory(FacilityType.MEDICINE) +
+                FacilityRepository.getFacilitiesForCategory(FacilityType.FOOD) +
+                FacilityRepository.getFacilitiesForCategory(FacilityType.WOMEN_SAFETY)
     }
 
-    // --------------------------------------------------------
-    // SELECTED FILTER
-    // --------------------------------------------------------
-
-    var selectedType by remember {
-        mutableStateOf<FacilityType?>(null)
-    }
-
-    // --------------------------------------------------------
-    // FILTERED FACILITIES
-    // --------------------------------------------------------
+    var selectedType by remember { mutableStateOf<FacilityType?>(null) }
+    var selectedFacility by remember { mutableStateOf<Facility?>(null) }
 
     val filteredFacilities = if (selectedType == null) {
-
-        mapFacilities
-
+        allFacilities
     } else {
-
-        mapFacilities.filter {
-            it.type == selectedType
-        }
+        allFacilities.filter { it.category == selectedType }
     }
-
-    // --------------------------------------------------------
-    // SCREEN
-    // --------------------------------------------------------
 
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Color(0xFFF8F7F3)
-            )
+            .background(Color(0xFFF8FAFC))
     ) {
 
-        // ====================================================
         // TOP BAR
-        // ====================================================
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 8.dp,
-                    vertical = 10.dp
-                ),
+                .height(56.dp)
+                .background(Color.White)
+                .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
-            Button(
-                onClick = onBack
-            ) {
-
-                Text(
-                    text = "← Back"
-                )
+            Button(onClick = onBack) {
+                Text(text = "← Back")
             }
 
-            Spacer(
-                modifier = Modifier.width(10.dp)
-            )
+            Spacer(modifier = Modifier.width(10.dp))
 
             Text(
-                text = "🗺️ Wari Route",
-                fontSize = 21.sp,
-                color = Color(0xFF4B2E83)
+                text = "🗺️ Wari Route Map",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF0F172A)
             )
         }
 
-
-        // ====================================================
-        // WATER + MEDICAL FILTERS
-        // ====================================================
-
+        // FILTER CHIPS
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(
-                    horizontal = 10.dp,
-                    vertical = 6.dp
-                ),
+                .padding(horizontal = 10.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-
             FilterChip(
                 selected = selectedType == FacilityType.WATER,
-
-                onClick = {
-
-                    selectedType =
-                        if (selectedType == FacilityType.WATER) {
-
-                            null
-
-                        } else {
-
-                            FacilityType.WATER
-                        }
-                },
-
-                label = {
-                    Text(
-                        text = "💧 Water"
-                    )
-                }
+                onClick = { selectedType = if (selectedType == FacilityType.WATER) null else FacilityType.WATER },
+                label = { Text("💧 Water") }
             )
-
 
             FilterChip(
-                selected = selectedType == FacilityType.MEDICAL,
-
-                onClick = {
-
-                    selectedType =
-                        if (selectedType == FacilityType.MEDICAL) {
-
-                            null
-
-                        } else {
-
-                            FacilityType.MEDICAL
-                        }
-                },
-
-                label = {
-                    Text(
-                        text = "🏥 Medical"
-                    )
-                }
+                selected = selectedType == FacilityType.MEDICINE,
+                onClick = { selectedType = if (selectedType == FacilityType.MEDICINE) null else FacilityType.MEDICINE },
+                label = { Text("💊 Medicine") }
             )
-        }
-
-
-        // ====================================================
-        // FOOD + TOILET FILTERS
-        // ====================================================
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = 10.dp,
-                    vertical = 4.dp
-                ),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
 
             FilterChip(
                 selected = selectedType == FacilityType.FOOD,
-
-                onClick = {
-
-                    selectedType =
-                        if (selectedType == FacilityType.FOOD) {
-
-                            null
-
-                        } else {
-
-                            FacilityType.FOOD
-                        }
-                },
-
-                label = {
-                    Text(
-                        text = "🍛 Food"
-                    )
-                }
-            )
-
-
-            FilterChip(
-                selected = selectedType == FacilityType.TOILET,
-
-                onClick = {
-
-                    selectedType =
-                        if (selectedType == FacilityType.TOILET) {
-
-                            null
-
-                        } else {
-
-                            FacilityType.TOILET
-                        }
-                },
-
-                label = {
-                    Text(
-                        text = "🚻 Toilet"
-                    )
-                }
+                onClick = { selectedType = if (selectedType == FacilityType.FOOD) null else FacilityType.FOOD },
+                label = { Text("🍛 Food") }
             )
         }
 
+        Spacer(modifier = Modifier.height(4.dp))
 
-        Spacer(
-            modifier = Modifier.height(4.dp)
-        )
-
-
-        // ====================================================
-        // MAP
-        // ====================================================
-
-        AndroidView(
-
+        // REUSABLE ROUTE MAP VIEW
+        RouteMapView(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f),
-
-            factory = { ctx ->
-
-                createMapView(
-                    context = ctx,
-                    facilities = mapFacilities
-                )
-            },
-
-            update = { mapView ->
-
-                updateMapMarkers(
-                    mapView = mapView,
-                    facilities = mapFacilities,
-                    selectedType = selectedType
-                )
-            }
+            facilities = filteredFacilities,
+            selectedFacility = selectedFacility,
+            onFacilitySelected = { f -> selectedFacility = f },
+            showRouteLine = true
         )
 
-
-        // ====================================================
-        // OPENSTREETMAP ATTRIBUTION
-        // ====================================================
-
-        Text(
-            text = "© OpenStreetMap contributors",
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = 12.dp,
-                    vertical = 3.dp
-                ),
-            color = Color.Gray,
-            fontSize = 10.sp
-        )
-
-
-        // ====================================================
         // RESULT COUNT
-        // ====================================================
-
         Text(
             text = "${filteredFacilities.size} facilities shown on map",
-
-            modifier = Modifier.padding(
-                horizontal = 16.dp,
-                vertical = 7.dp
-            ),
-
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
             color = Color.Gray,
             fontSize = 13.sp
         )
     }
 }
 
-
-// ============================================================
-// CREATE MAP VIEW
-// ============================================================
-
-private fun createMapView(
-    context: Context,
-    facilities: List<MapFacility>
-): MapView {
-
-    // --------------------------------------------------------
-    // OSM CONFIGURATION
-    // --------------------------------------------------------
-
-    Configuration.getInstance().load(
-        context,
-        context.getSharedPreferences(
-            "osmdroid",
-            Context.MODE_PRIVATE
-        )
-    )
-
-    // Important:
-    // Identify the application to the tile server.
-
-    Configuration.getInstance().userAgentValue =
-        "VariMitra/1.0 (Android; com.example.varimitra)"
-
-
-    // --------------------------------------------------------
-    // CREATE MAP
-    // --------------------------------------------------------
-
-    val mapView = MapView(context)
-
-
-    // --------------------------------------------------------
-    // MAP TILE SOURCE
-    // --------------------------------------------------------
-
-    mapView.setTileSource(
-        TileSourceFactory.MAPNIK
-    )
-
-
-    // --------------------------------------------------------
-    // MAP CONTROLS
-    // --------------------------------------------------------
-
-    mapView.setMultiTouchControls(
-        true
-    )
-
-    mapView.isTilesScaledToDpi =
-        true
-
-
-    // --------------------------------------------------------
-    // INITIAL ZOOM
-    // --------------------------------------------------------
-
-    mapView.controller.setZoom(
-        14.0
-    )
-
-
-    // --------------------------------------------------------
-    // DEMO CENTER
-    // --------------------------------------------------------
-    // Pandharpur area
-
-    val center = GeoPoint(
-        17.6770,
-        75.9080
-    )
-
-    mapView.controller.setCenter(
-        center
-    )
-
-
-    // --------------------------------------------------------
-    // ADD FACILITY MARKERS
-    // --------------------------------------------------------
-
-    updateMapMarkers(
-        mapView = mapView,
-        facilities = facilities,
-        selectedType = null
-    )
-
-
-    return mapView
-}
-
-
-// ============================================================
-// UPDATE MAP MARKERS
-// ============================================================
-
-private fun updateMapMarkers(
-    mapView: MapView,
-    facilities: List<MapFacility>,
-    selectedType: FacilityType?
-) {
-
-    // --------------------------------------------------------
-    // REMOVE OLD MARKERS
-    // --------------------------------------------------------
-
-    mapView.overlays.clear()
-
-
-    // --------------------------------------------------------
-    // FILTER FACILITIES
-    // --------------------------------------------------------
-
-    val visibleFacilities =
-
-        if (selectedType == null) {
-
-            facilities
-
-        } else {
-
-            facilities.filter {
-                it.type == selectedType
-            }
-        }
-
-
-    // --------------------------------------------------------
-    // ADD MARKERS
-    // --------------------------------------------------------
-
-    for (facility in visibleFacilities) {
-
-        val marker = Marker(
-            mapView
-        )
-
-
-        // Position
-        marker.position = GeoPoint(
-            facility.latitude,
-            facility.longitude
-        )
-
-
-        // Marker title
-        marker.title =
-            "${facilityIcon(facility.type)} ${facility.name}"
-
-
-        // Marker information
-        marker.snippet =
-            "${facility.distance} away"
-
-
-        // Marker anchor
-        marker.setAnchor(
-            Marker.ANCHOR_CENTER,
-            Marker.ANCHOR_BOTTOM
-        )
-
-
-        // Add marker
-        mapView.overlays.add(
-            marker
-        )
-    }
-
-
-    // --------------------------------------------------------
-    // REFRESH MAP
-    // --------------------------------------------------------
-
-    mapView.invalidate()
-}
-
-
-// ============================================================
 // FACILITY ICON
-// ============================================================
-
-private fun facilityIcon(
-    type: FacilityType
-): String {
-
+private fun facilityIcon(type: FacilityType): String {
     return when (type) {
-
-        FacilityType.WATER ->
-            "💧"
-
-        FacilityType.MEDICAL ->
-            "🏥"
-
-        FacilityType.FOOD ->
-            "🍛"
-
-        FacilityType.TOILET ->
-            "🚻"
+        FacilityType.WOMEN_SAFETY -> "🛡️"
+        FacilityType.WATER -> "💧"
+        FacilityType.FOOD -> "🍛"
+        FacilityType.MEDICINE -> "💊"
+        FacilityType.EMERGENCY_SOS -> "🚨"
+        FacilityType.STAY_NEARBY -> "🏠"
+        FacilityType.TOILET -> "🚻"
     }
 }

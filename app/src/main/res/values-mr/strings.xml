@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">वारीमित्र</string>
+    <string name="app_tagline">ज्येष्ठ वारकऱ्यांसाठी मदतगार हात</string>
+
+    <!-- Language Selection -->
+    <string name="choose_language">भाषा निवडा</string>
+    <string name="choose_language_mr">आपली भाषा निवडा</string>
+    <string name="language_english">ENGLISH</string>
+    <string name="language_english_sub">इंग्रजी</string>
+    <string name="language_marathi">मराठी</string>
+    <string name="language_marathi_sub">मराठी</string>
+
+    <!-- Onboarding / Role Selection -->
+    <string name="how_use_varimitra">तुम्ही वारीमित्र कसे वापरू इच्छिता?</string>
+    <string name="role_volunteer">मी स्वयंसेवक आहे</string>
+    <string name="role_volunteer_sub">इतरांना मदत करा</string>
+    <string name="role_family">मी कुटुंब वापरकर्ता आहे</string>
+    <string name="role_family_sub">मला मदतीची गरज आहे</string>
+    <string name="role_guest">अतिथी म्हणून पुढे जा</string>
+    <string name="role_guest_sub">लॉगिनशिवाय पहा</string>
+    <string name="login_later_note">आपण नंतर कधीही लॉगिन किंवा नोंदणी करू शकता</string>
+
+    <!-- Auth -->
+    <string name="family_login_title">कुटुंब वापरकर्ता लॉगिन</string>
+    <string name="volunteer_login_title">स्वयंसेवक लॉगिन</string>
+    <string name="family_register_title">कुटुंब नोंदणी</string>
+    <string name="volunteer_register_title">स्वयंसेवक नोंदणी</string>
+    <string name="phone_number">फोन नंबर</string>
+    <string name="enter_phone">फोन नंबर प्रविष्ट करा</string>
+    <string name="password">पासवर्ड</string>
+    <string name="enter_password">पासवर्ड प्रविष्ट करा</string>
+    <string name="full_name">पूर्ण नाव</string>
+    <string name="enter_full_name">आपले पूर्ण नाव प्रविष्ट करा</string>
+    <string name="emergency_contact">आपत्कालीन संपर्क नंबर</string>
+    <string name="enter_emergency_contact">आपत्कालीन नंबर प्रविष्ट करा</string>
+    <string name="badge_id">स्वयंसेवक आयडी / बॅज नंबर</string>
+    <string name="enter_badge_id">आयडी किंवा फोन नंबर प्रविष्ट करा</string>
+    <string name="forgot_password">पासवर्ड विसरलात?</string>
+    <string name="login_button">लॉगिन</string>
+    <string name="register_button">नोंदणी करा</string>
+    <string name="login_with_voice">आवाजाने लॉगिन करा</string>
+    <string name="dont_have_account">खाते नाही?</string>
+    <string name="already_have_account">आधीच खाते आहे?</string>
+    <string name="guest_user">अतिथी वापरकर्ता</string>
+    <string name="logged_in_as">लॉग इन केले:</string>
+    <string name="logout">लॉगआउट</string>
+
+    <!-- Home Facilities -->
+    <string name="senior_aid">वरिष्ठ मदत (SENIOR AID)</string>
+    <string name="tap_and_speak">स्पर्श करा आणि बोला</string>
+    <string name="tap_and_speak_sub">बोला आणि मदत मिळवा</string>
+    <string name="women_safety">महिला सुरक्षा</string>
+    <string name="women_safety_mr">महिला सुरक्षा</string>
+    <string name="water_availability">पाणी उपलब्धता</string>
+    <string name="water_availability_mr">पाणी उपलब्धता</string>
+    <string name="food">अन्न मदत</string>
+    <string name="food_mr">अन्न मदत</string>
+    <string name="medicine">औषध मदत</string>
+    <string name="medicine_mr">औषध मदत</string>
+    <string name="emergency_sos">आपत्कालीन मदत</string>
+    <string name="emergency_sos_mr">आपत्कालीन मदत</string>
+    <string name="stay_nearby">मुक्कामाची ठिकाणे</string>
+    <string name="stay_nearby_mr">मुक्कामाची ठिकाणे</string>
+
+    <!-- Voice Overlay -->
+    <string name="listening">ऐकत आहे...</string>
+    <string name="listening_mr">ऐकत आहे...</string>
+    <string name="please_speak">कृपया बोला</string>
+    <string name="please_speak_mr">कृपया बोला</string>
+    <string name="cancel">रद्द करा</string>
+    <string name="cancel_mr">रद्द करा</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">मुख्यपृष्ठ</string>
+    <string name="nav_routes">मार्गदर्शन</string>
+    <string name="nav_info">माहिती</string>
+    <string name="nav_profile">प्रोफाइल</string>
+
+    <!-- Facility & Directions -->
+    <string name="nearby_points">जवळची ठिकाणे</string>
+    <string name="get_directions">रस्ता दाखवा</string>
+    <string name="start_navigation">नेव्हिगेशन सुरू करा</string>
+    <string name="start_route_map">नकाशावर मार्ग सुरू करा</string>
+    <string name="show_route_map">नकाशावर मार्ग पहा</string>
+    <string name="call_for_help">मदत मागवा</string>
+    <string name="open_24_hours">२४ तास उघडे</string>
+    <string name="away">%s अंतरावर</string>
+
+    <!-- Emergency SOS -->
+    <string name="emergency_title">आपत्कालीन मदत</string>
+    <string name="call_emergency">आपत्कालीन नंबर कॉल करा (११२)</string>
+    <string name="contact_family">कुटुंबाशी संपर्क साधा</string>
+    <string name="find_nearest_help">जवळची मदत शोधा</string>
+    <string name="confirm_sos">आपत्कालीन इशारा निश्चित करा?</string>
+    <string name="confirm_sos_msg">आपण खरोखरच आपत्कालीन SOS पाठवू इच्छिता?</string>
+
+    <!-- Info Screen -->
+    <string name="info_title">माहिती</string>
+    <string name="info_title_sub">माहिती</string>
+    <string name="emergency_numbers">आपत्कालीन क्रमांक</string>
+    <string name="emergency_numbers_sub">आपत्कालीन क्रमांक</string>
+    <string name="police">पोलीस</string>
+    <string name="ambulance">ॲम्बुलन्स</string>
+    <string name="helpline">हेल्पलाईन</string>
+    <string name="dos_and_donts">काय करावे आणि काय करू नये</string>
+    <string name="dos_and_donts_sub">काय करावे आणि काय करू नये</string>
+    <string name="important_places">महत्त्वाची ठिकाणे</string>
+    <string name="important_places_sub">महत्त्वाची ठिकाणे</string>
+    <string name="health_tips">आरोग्य सल्ला</string>
+    <string name="health_tips_sub">आरोग्य सल्ला</string>
+
+    <!-- Routes Screen -->
+    <string name="routes_title">मार्गदर्शन</string>
+    <string name="routes_title_sub">मार्गदर्शन</string>
+    <string name="to_temple">मंदिराकडे</string>
+    <string name="temple_desc">पंढरपूर मंदिर</string>
+    <string name="to_rest_area">विश्रांती गृहाकडे</string>
+    <string name="rest_area_desc">जवळचे विश्रांती स्थान</string>
+    <string name="to_medical_help">वैद्यकीय मदतीकडे</string>
+    <string name="medical_desc">सरकारी रुग्णालय</string>
+</resources>

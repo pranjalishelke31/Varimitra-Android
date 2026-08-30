@@ -1,3 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">varimitra</string>
+    <string name="app_name">VariMitra</string>
+    <string name="app_tagline">A helping hand for elder pilgrims</string>
+
+    <!-- Language Selection -->
+    <string name="choose_language">Choose Language</string>
+    <string name="choose_language_mr">आपली भाषा निवडा</string>
+    <string name="language_english">ENGLISH</string>
+    <string name="language_english_sub">English</string>
+    <string name="language_marathi">मराठी</string>
+    <string name="language_marathi_sub">Marathi</string>
+
+    <!-- Onboarding / Role Selection -->
+    <string name="how_use_varimitra">HOW DO YOU WANT TO USE VARIMITRA?</string>
+    <string name="role_volunteer">I AM A VOLUNTEER</string>
+    <string name="role_volunteer_sub">Help and assist others</string>
+    <string name="role_family">I AM A FAMILY USER</string>
+    <string name="role_family_sub">I need assistance</string>
+    <string name="role_guest">CONTINUE AS GUEST</string>
+    <string name="role_guest_sub">Explore without login</string>
+    <string name="login_later_note">You can login or register anytime later</string>
+
+    <!-- Auth -->
+    <string name="family_login_title">Family User Login</string>
+    <string name="volunteer_login_title">Volunteer Login</string>
+    <string name="family_register_title">Family User Registration</string>
+    <string name="volunteer_register_title">Volunteer Registration</string>
+    <string name="phone_number">Phone Number</string>
+    <string name="enter_phone">Enter phone number</string>
+    <string name="password">Password</string>
+    <string name="enter_password">Enter password</string>
+    <string name="full_name">Full Name</string>
+    <string name="enter_full_name">Enter your full name</string>
+    <string name="emergency_contact">Emergency Contact Phone</string>
+    <string name="enter_emergency_contact">Enter emergency phone number</string>
+    <string name="badge_id">Volunteer Badge / ID Number</string>
+    <string name="enter_badge_id">Enter badge ID or phone</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="login_button">Login</string>
+    <string name="register_button">Register</string>
+    <string name="login_with_voice">Login with Voice</string>
+    <string name="dont_have_account">Don\'t have an account?</string>
+    <string name="already_have_account">Already have an account?</string>
+    <string name="guest_user">Guest User</string>
+    <string name="logged_in_as">Logged in as</string>
+    <string name="logout">Logout</string>
+
+    <!-- Home Facilities -->
+    <string name="senior_aid">SENIOR AID</string>
+    <string name="tap_and_speak">Tap and Speak</string>
+    <string name="tap_and_speak_sub">(बोला आणि मदत मिळवा)</string>
+    <string name="women_safety">Women Safety</string>
+    <string name="women_safety_mr">(महिला सुरक्षा)</string>
+    <string name="water_availability">Water Availability</string>
+    <string name="water_availability_mr">(पाणी उपलब्धता)</string>
+    <string name="food">Food</string>
+    <string name="food_mr">(अन्न मदत)</string>
+    <string name="medicine">Medicine</string>
+    <string name="medicine_mr">(औषध मदत)</string>
+    <string name="emergency_sos">Emergency SOS</string>
+    <string name="emergency_sos_mr">(आपत्कालीन मदत)</string>
+    <string name="stay_nearby">Stay Nearby</string>
+    <string name="stay_nearby_mr">(मुक्कामाची ठिकाणे)</string>
+
+    <!-- Voice Overlay -->
+    <string name="listening">Listening...</string>
+    <string name="listening_mr">(ऐकत आहे...)</string>
+    <string name="please_speak">Please speak</string>
+    <string name="please_speak_mr">(कृपया बोला)</string>
+    <string name="cancel">Cancel</string>
+    <string name="cancel_mr">(रद्द करा)</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_routes">Routes</string>
+    <string name="nav_info">Info</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Facility & Directions -->
+    <string name="nearby_points">Nearby Points</string>
+    <string name="get_directions">Get Directions</string>
+    <string name="start_navigation">START NAVIGATION</string>
+    <string name="start_route_map">Start route on map</string>
+    <string name="show_route_map">Show route on map</string>
+    <string name="call_for_help">Call for Help</string>
+    <string name="open_24_hours">Open 24 Hours</string>
+    <string name="away">%s away</string>
+
+    <!-- Emergency SOS -->
+    <string name="emergency_title">Emergency Assistance</string>
+    <string name="call_emergency">CALL EMERGENCY (112)</string>
+    <string name="contact_family">CONTACT FAMILY</string>
+    <string name="find_nearest_help">FIND NEAREST HELP</string>
+    <string name="confirm_sos">Confirm Emergency Alert?</string>
+    <string name="confirm_sos_msg">Are you sure you want to trigger Emergency SOS?</string>
+
+    <!-- Info Screen -->
+    <string name="info_title">Info</string>
+    <string name="info_title_sub">(माहिती)</string>
+    <string name="emergency_numbers">Emergency Numbers</string>
+    <string name="emergency_numbers_sub">(आपत्कालीन क्रमांक)</string>
+    <string name="police">Police</string>
+    <string name="ambulance">Ambulance</string>
+    <string name="helpline">Helpline</string>
+    <string name="dos_and_donts">Do\'s and Don\'ts</string>
+    <string name="dos_and_donts_sub">(काय करावे आणि काय करू नये)</string>
+    <string name="important_places">Important Places</string>
+    <string name="important_places_sub">(महत्त्वाची ठिकाणे)</string>
+    <string name="health_tips">Health Tips</string>
+    <string name="health_tips_sub">(आरोग्य सल्ला)</string>
+
+    <!-- Routes Screen -->
+    <string name="routes_title">Routes</string>
+    <string name="routes_title_sub">(मार्गदर्शन)</string>
+    <string name="to_temple">To Temple</string>
+    <string name="temple_desc">Pandharpur Temple</string>
+    <string name="to_rest_area">To Rest Area</string>
+    <string name="rest_area_desc">Nearest Rest Area</string>
+    <string name="to_medical_help">To Medical Help</string>
+    <string name="medical_desc">Government Hospital</string>
 </resources>
